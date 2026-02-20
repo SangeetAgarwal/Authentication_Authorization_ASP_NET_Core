@@ -1,0 +1,50 @@
+@page
+@model Chapter_10_Resource_Authorization.Pages.NotesModel
+@{
+    ViewData["Title"] = "Notes";
+}
+
+<h1>Notes (Protected API Call)</h1>
+
+<div class="alert alert-info">
+    <h4>Access Token Demo</h4>
+    <p>This page calls the protected <code>/api/notes</code> endpoint using an access token.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">
+        <strong>Error:</strong> @Model.ErrorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.AccessToken))
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5>Access Token</h5>
+        </div>
+        <div class="card-body">
+            <code style="word-break: break-all;">@Model.AccessToken</code>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.NotesData))
+{
+    <div class="card">
+        <div class="card-header">
+            <h5>API Response</h5>
+        </div>
+        <div class="card-body">
+            <pre>@Model.NotesData</pre>
+        </div>
+    </div>
+}
+
+@if (Model.TokenWasRefreshed)
+{
+    <div class="alert alert-success">
+        <strong>Token Refreshed!</strong> Your access token was automatically refreshed using the refresh token.
+    </div>
+}

@@ -1,0 +1,95 @@
+﻿@page
+@model Chapter_8_Scope_Authorization_Read_Only.Pages.TokenInfoModel
+@{
+    ViewData["Title"] = "Token Information";
+}
+
+<h1>Token Information</h1>
+
+<div class="alert alert-info">
+    <h4>Token Expiration Demo</h4>
+    <p>This page shows when your tokens expire and whether they're still valid.</p>
+    <p><strong>To see automatic refresh:</strong> Wait for the access token to expire (2 minutes), then visit the <a asp-page="/Weather">Weather page</a>. It will automatically refresh the token before calling the API.</p>
+</div>
+
+@if (Model.AccessTokenExpiration.HasValue)
+{
+    <div class="card mb-3">
+        <div class="card-header @(Model.IsAccessTokenExpired ? "bg-danger text-white" : "bg-success text-white")">
+            <h5>Access Token - @(Model.IsAccessTokenExpired ? "EXPIRED" : "Valid")</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Expires:</strong> @Model.AccessTokenExpiration.Value.ToLocalTime()</p>
+            <p><strong>Time Until Expiration:</strong> 
+                @if (Model.IsAccessTokenExpired)
+                {
+                    <span class="text-danger">Expired @((DateTime.UtcNow - Model.AccessTokenExpiration.Value).ToString(@"hh\:mm\:ss")) ago</span>
+                }
+                else
+                {
+                    <span>@((Model.AccessTokenExpiration.Value - DateTime.UtcNow).ToString(@"hh\:mm\:ss"))</span>
+                }
+            </p>
+            @if (Model.IsAccessTokenExpired)
+            {
+                <div class="alert alert-warning mt-3">
+                    <strong>Token Expired!</strong> Visit the <a asp-page="/Weather">Weather page</a> to see automatic refresh in action.
+                </div>
+            }
+            <details>
+                <summary>Show Token</summary>
+                <code style="word-break: break-all;">@Model.AccessToken</code>
+            </details>
+        </div>
+    </div>
+}
+
+@if (Model.IdTokenExpiration.HasValue)
+{
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">
+            <h5>ID Token</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Expires:</strong> @Model.IdTokenExpiration.Value.ToLocalTime()</p>
+            <details>
+                <summary>Show Token</summary>
+                <code style="word-break: break-all;">@Model.IdToken</code>
+            </details>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.RefreshToken))
+{
+    <div class="card mb-3">
+        <div class="card-header bg-warning">
+            <h5>Refresh Token</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Status:</strong> Present (no expiration visible in token)</p>
+            <p class="text-muted">Refresh tokens typically have much longer lifetimes than access tokens. This token will be used to get a new access token when the current one expires.</p>
+            <details>
+                <summary>Show Token</summary>
+                <code style="word-break: break-all;">@Model.RefreshToken</code>
+            </details>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <strong>No refresh token found.</strong> Make sure <code>offline_access</code> scope is requested.
+    </div>
+}
+
+<div class="mt-4">
+    <h3>How Token Refresh Works:</h3>
+    <ol>
+        <li>Access tokens are configured with a 2-minute lifetime in the IDP</li>
+        <li>When you make an API call, the app checks if the token is expired or about to expire</li>
+        <li>If expired, it automatically uses the refresh token to get a new access token</li>
+        <li>The API call proceeds with the new token</li>
+        <li>You never have to log in again as long as the refresh token is valid</li>
+    </ol>
+</div>

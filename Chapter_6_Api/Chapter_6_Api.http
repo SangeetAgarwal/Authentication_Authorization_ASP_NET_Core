@@ -1,0 +1,6 @@
+@Chapter_6_Api_HostAddress = http://localhost:7109
+
+GET {{Chapter_6_Api_HostAddress}}/Notes/
+Accept: application/json
+
+###

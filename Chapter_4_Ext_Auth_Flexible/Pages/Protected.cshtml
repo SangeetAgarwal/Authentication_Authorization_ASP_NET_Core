@@ -1,0 +1,17 @@
+﻿@page
+@model ProtectedModel
+@{
+    ViewData["Title"] = "Protected";
+}
+<h1>@ViewData["Title"]</h1>
+
+<p>Protected page</p>
+
+<h2>User Claims</h2>
+<ul>
+    @foreach (var claim in User.Claims)
+    {
+        <li>@claim.Type: @claim.Value</li>
+    }
+</ul>
+

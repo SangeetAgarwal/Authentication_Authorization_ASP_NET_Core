@@ -1,0 +1,14 @@
+@Chapter_6_Api_HostAddress = http://localhost:7109
+
+### Get all notes (requires authorization)
+GET {{Chapter_6_Api_HostAddress}}/api/Notes
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+###
+
+### Get public data (no authorization required)
+GET {{Chapter_6_Api_HostAddress}}/api/Notes/public
+Accept: application/json
+
+###

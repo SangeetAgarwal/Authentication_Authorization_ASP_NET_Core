@@ -1,0 +1,270 @@
+﻿@page
+@model Chapter_9_Claims_Authorization.Pages.ClaimsDemoModel
+@{
+    ViewData["Title"] = "Claims-Based Authorization Demo";
+}
+
+<style>
+    .card-header code,
+    .alert code {
+        color: inherit !important;
+        background-color: transparent !important;
+        padding: 0 !important;
+    }
+</style>
+
+<h1>Claims-Based Authorization Demo</h1>
+
+<p class="lead">
+    This page demonstrates combining <strong>scope-based</strong> (token capability)
+    and <strong>claims-based</strong> (user context) authorization.
+</p>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">🔑 Token Information (Access Token)</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Subject (sub):</strong> <code>@(Model.TokenSubject ?? "N/A")</code></p>
+                <p>
+                    <strong>Role:</strong>
+                    <span class="badge @(Model.TokenRole == "pro" ? "bg-success" : Model.TokenRole == "moderator" ? "bg-danger" : "bg-secondary")">
+                        @(Model.TokenRole ?? "none")
+                    </span>
+                </p>
+                <p><strong>Subscriber Since:</strong> <code>@(Model.TokenSubscriberSince ?? "N/A")</code></p>
+                <p><strong>Scopes:</strong></p>
+                <ul class="list-unstyled ms-3">
+                    @foreach (var scope in Model.TokenScopes)
+                    {
+                        <li><code>@scope</code></li>
+                    }
+                </ul>
+
+                <p class="text-muted small mb-0">
+                    Note: Decoding a JWT in the client is for debugging and learning. The API is the authority that validates the token and enforces scopes/claims.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">👤 User Information (Session)</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> @(Model.UserName ?? "N/A")</p>
+                <p>
+                    <strong>Role:</strong>
+                    <span class="badge @(Model.UserRole == "pro" ? "bg-success" : Model.UserRole == "moderator" ? "bg-danger" : "bg-secondary")">
+                        @(Model.UserRole ?? "none")
+                    </span>
+                </p>
+                <p><strong>Subscriber Since:</strong> <code>@(Model.UserSubscriberSince ?? "N/A")</code></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-warning">
+    <h5>Authorization Rules in This Demo:</h5>
+    <ul class="mb-0">
+        <li><strong>GET /notes</strong> - Requires <code>notesapi.read</code> scope only</li>
+        <li><strong>POST /notes</strong> - Requires <code>notesapi.write</code> scope <strong>AND</strong> <code>role = pro/admin</code></li>
+        <li><strong>DELETE /notes/{id}</strong> - Requires <code>notesapi.fullaccess</code> scope <strong>AND</strong> <code>role = admin/moderator</code></li>
+        <li><strong>GET /notes/premium</strong> - Requires subscription for 1+ year</li>
+    </ul>
+</div>
+
+<div class="row">
+    <div class="col-md-6 col-lg-3">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5>Read (GET)</h5>
+                <small>Scope only: <code>notesapi.read</code></small>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Read">
+                    <button type="submit" class="btn btn-success w-100">
+                        Call GET /api/notes
+                    </button>
+                </form>
+                @if (!string.IsNullOrEmpty(Model.ReadResult))
+                {
+                    <div class="mt-3">
+                        <strong class="text-success">✓ Success</strong>
+                        <pre class="mt-2 small" style="max-height: 150px; overflow: auto;">@Model.ReadResult</pre>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.ReadError))
+                {
+                    <div class="alert alert-danger mt-3 py-2">
+                        <strong>✗ @Model.ReadError</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card mb-3">
+            <div class="card-header text-dark" style="background-color:#b8860b;">
+                <h5>Write (POST)</h5>
+                <small>Scope + Claim: <code>notesapi.write</code> + <code>role=pro/admin</code></small>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Write">
+                    <button type="submit" class="btn btn-warning w-100" style="background-color:#b8860b;">
+                        Call POST /api/notes
+                    </button>
+                </form>
+                @if (!string.IsNullOrEmpty(Model.WriteResult))
+                {
+                    <div class="mt-3">
+                        <strong class="text-success">✓ Success</strong>
+                        <pre class="mt-2 small" style="max-height: 150px; overflow: auto;">@Model.WriteResult</pre>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.WriteError))
+                {
+                    <div class="alert alert-danger mt-3 py-2">
+                        <strong>✗ @Model.WriteError</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card mb-3">
+            <div class="card-header bg-danger text-white">
+                <h5>Delete (DELETE)</h5>
+                <small>Scope + Claim: <code>notesapi.fullaccess</code> + <code>role=admin/moderator</code></small>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Delete">
+                    <button type="submit" class="btn btn-danger w-100">
+                        Call DELETE /api/notes/1
+                    </button>
+                </form>
+                @if (!string.IsNullOrEmpty(Model.DeleteResult))
+                {
+                    <div class="mt-3">
+                        <strong class="text-success">✓ Success</strong>
+                        <pre class="mt-2 small" style="max-height: 150px; overflow: auto;">@Model.DeleteResult</pre>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.DeleteError))
+                {
+                    <div class="alert alert-danger mt-3 py-2">
+                        <strong>✗ @Model.DeleteError</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card mb-3">
+            <div class="card-header bg-purple text-white" style="background-color: #6f42c1;">
+                <h5>Premium Features</h5>
+                <small>Claim: subscriber 1+ year</small>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Premium">
+                    <button type="submit" class="btn w-100" style="background-color: #6f42c1; color: white;">
+                        Call GET /api/notes/premium
+                    </button>
+                </form>
+                @if (!string.IsNullOrEmpty(Model.PremiumResult))
+                {
+                    <div class="mt-3">
+                        <strong class="text-success">✓ Success</strong>
+                        <pre class="mt-2 small" style="max-height: 150px; overflow: auto;">@Model.PremiumResult</pre>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.PremiumError))
+                {
+                    <div class="alert alert-danger mt-3 py-2">
+                        <strong>✗ @Model.PremiumError</strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h3>Understanding the Results</h3>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5>401 Unauthorized vs 403 Forbidden</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>401 Unauthorized:</strong> No token, invalid token, or expired token. The request failed authentication.</li>
+                        <li><strong>403 Forbidden:</strong> Valid token, but missing required permission. Authentication succeeded, but authorization failed.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5>Test Different Users</h5>
+                </div>
+                <div class="card-body">
+                    <p>Log out and log in as different users to see how claims affect authorization:</p>
+                    <ul>
+                        <li><strong>Vinita (role: pro)</strong> - Can read and write, but cannot delete</li>
+                        <li><strong>Appa (role: moderator)</strong> - Can read and delete and is denied write</li>
+                        <li><strong>Arjun (role: none)</strong> - Can only read</li>
+                        <li><strong>Scout (role: admin)</strong> - Can read, write and delete</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h3>The Authorization Layers</h3>
+    <table class="table table-bordered">
+        <thead class="table table-dark">
+            <tr>
+                <th>Layer</th>
+                <th>What It Checks</th>
+                <th>Example</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>1. Authentication</strong></td>
+                <td>Is the token valid?</td>
+                <td>Valid signature, not expired, correct issuer</td>
+            </tr>
+            <tr>
+                <td><strong>2. Scope (Chapter 8)</strong></td>
+                <td>What can this token do?</td>
+                <td>Token has <code>notesapi.write</code> scope</td>
+            </tr>
+            <tr>
+                <td><strong>3. Claims (Chapter 9)</strong></td>
+                <td>What is this user allowed to do?</td>
+                <td>User has <code>role = pro</code></td>
+            </tr>
+            <tr>
+                <td><strong>4. Resource Authorization (Chapter 10)</strong></td>
+                <td>Can this user act on this <i>specific</i> resource?</td>
+                <td>User can edit Note #17 only if <code>OwnerSub == user.sub</code>, or the user is <code>admin/moderator</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,36 @@
+@Chapter_8_Api_HostAddress = https://localhost:7109
+@access_token = YOUR_ACCESS_TOKEN_HERE
+
+### Get all notes (requires ReadScope policy)
+GET {{Chapter_8_Api_HostAddress}}/api/Notes
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+###
+
+### Create a new note (requires WriteScope policy)
+POST {{Chapter_8_Api_HostAddress}}/api/Notes
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+    "title": "New Note",
+    "content": "This is a test note created via API"
+}
+
+###
+
+### Delete a note by ID (requires FullAccessScope policy)
+DELETE {{Chapter_8_Api_HostAddress}}/api/Notes/1
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+###
+
+### Get public data (no authorization required)
+GET {{Chapter_8_Api_HostAddress}}/api/notes/public
+Accept: application/json
+
+###
+
+# Response

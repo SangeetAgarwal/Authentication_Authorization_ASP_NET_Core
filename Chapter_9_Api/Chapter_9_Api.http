@@ -1,0 +1,33 @@
+@Chapter_9_Api_HostAddress = https://localhost:7109
+@access_token = PASTE_YOUR_JWT_ACCESS_TOKEN_HERE
+
+### GET /api/notes  (Requires: notesapi.read)
+GET {{Chapter_9_Api_HostAddress}}/api/notes
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### POST /api/notes  (Requires: notesapi.write AND role=pro)
+POST {{Chapter_9_Api_HostAddress}}/api/notes
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "title": "My first note",
+  "content": "This note should succeed only if the token has notesapi.write and role=pro."
+}
+
+### DELETE /api/notes/1  (Requires: notesapi.fullaccess AND role=admin)
+DELETE {{Chapter_9_Api_HostAddress}}/api/notes/1
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### GET /api/notes/premium  (Requires: subscriberSince >= 1 year)
+GET {{Chapter_9_Api_HostAddress}}/api/notes/premium
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### GET /api/notes/public  (No auth required)
+GET {{Chapter_9_Api_HostAddress}}/api/notes/public
+Accept: application/json
+

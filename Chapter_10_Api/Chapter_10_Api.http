@@ -1,0 +1,54 @@
+@baseUrl = https://localhost:7109
+@accessToken = REPLACE_ME
+
+###
+GET {{baseUrl}}/api/notes/public
+
+###
+# 1) Resource filtering: only your notes
+GET {{baseUrl}}/api/notes
+Authorization: Bearer {{accessToken}}
+
+###
+# 2) Resource authorization (Option B):
+# 200 = you own it or elevated role
+# 404 = not found OR exists but hidden from you
+GET {{baseUrl}}/api/notes/17
+Authorization: Bearer {{accessToken}}
+
+###
+# Try a "foreign" note id (seed: 21 Appa, 31/32 Scout, 41 Arjun)
+GET {{baseUrl}}/api/notes/21
+Authorization: Bearer {{accessToken}}
+
+###
+# 3) Create (write + role pro/admin)
+POST {{baseUrl}}/api/notes
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Created from Chapter_10_Api.http",
+  "content": "Created at {{$datetime iso8601}}"
+}
+
+###
+# 4) Update (write + role pro/admin/moderator) + resource rule (owner/elevated)
+PUT {{baseUrl}}/api/notes/17
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Updated from Chapter_10_Api.http",
+  "content": "Updated at {{$datetime iso8601}}"
+}
+
+###
+# 5) Delete (fullaccess + role admin/moderator)
+DELETE {{baseUrl}}/api/notes/17
+Authorization: Bearer {{accessToken}}
+
+###
+# 6) Premium (subscriberSince >= 1 year)
+GET {{baseUrl}}/api/notes/premium
+Authorization: Bearer {{accessToken}}
